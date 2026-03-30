@@ -1,121 +1,90 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { useEffect, useRef, useState, useCallback } from 'react'
+import { AnimalRenderer } from './animal-canvas'
+import cat from '../images/1.png'
+import redPanda from '../images/2.png'
+import capybara from '../images/3.png'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const ANIMALS = [
+  {
+    id: 'ragdoll',
+    name: 'Ragdoll Cat',
+    image: cat,
+    text:
+      'The Ragdoll is one of the largest domestic cat breeds, with males routinely reaching between fifteen and twenty pounds at full maturity, giving them a genuinely substantial presence in any home. ' +
+      'Named for their extraordinary habit of going completely limp when lifted, Ragdolls are celebrated for a calm and pliable temperament that stands apart from nearly every other cat breed in existence. ' +
+      'Their appearance is defined by vivid blue eyes and a silky semi-long coat that comes in colourpoint, mitted, and bicolour patterns across colours including seal, blue, chocolate, lilac, flame, and cream. ' +
+      'The breed was established in Riverside, California during the 1960s by Ann Baker, who selectively crossed cats with unusually docile dispositions until she had fixed a consistent and affectionate line.',
+  },
+  {
+    id: 'redpanda',
+    name: 'Red Panda',
+    image: redPanda,
+    text:
+      'The red panda is a small arboreal mammal native to the eastern Himalayas and southwestern China, where it inhabits cool temperate forests at elevations between 2,200 and 4,800 metres above sea level. ' +
+      'Despite sharing a name and a marked taste for bamboo with the giant panda, the red panda belongs to its own distinct family, Ailuridae, and is more closely related to raccoons and weasels than to bears. ' +
+      'Its dense rusty-red fur and dark underparts provide effective camouflage among the reddish-brown moss and pale lichen that coat the branches of its mountain forest habitat throughout the year. ' +
+      'Red pandas are solitary and largely crepuscular, spending the warmer daylight hours resting motionless in the canopy in order to conserve energy in a climate that can drop well below freezing.',
+  },
+  {
+    id: 'capybara',
+    name: 'Capybara',
+    image: capybara,
+    text:
+      "The capybara holds the title of the world's largest rodent, with adults typically weighing between 35 and 66 kilograms and measuring up to 134 centimetres in length from nose to rump. " +
+      'Native to every major habitat zone in South America east of the Andes, capybaras are semiaquatic animals that live in close proximity to rivers, lakes, ponds, and seasonally flooded grasslands. ' +
+      'They are intensely social creatures, forming stable groups of ten to thirty individuals that spend their days grazing together on grasses and aquatic plants at the water\'s edge. ' +
+      "Capybaras communicate through a rich vocabulary of sounds — purrs, barks, whistles, clicks, and tooth-chattering — each carrying a distinct social or alarm meaning within the group.",
+  },
+]
+
+function AnimalSection({ animal }: { animal: (typeof ANIMALS)[0] }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const rendererRef = useRef<AnimalRenderer | null>(null)
+  const [open, setOpen] = useState(false)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!canvasRef.current) return
+    const r = new AnimalRenderer(canvasRef.current, animal.text, animal.image)
+    r.init()
+    rendererRef.current = r
+    return () => r.destroy()
+  }, [animal])
+
+  const toggle = useCallback(async () => {
+    const r = rendererRef.current
+    if (!r || loading) return
+    const next = !open
+    setOpen(next)
+    if (next) {
+      setLoading(true)
+      await r.open()
+      setLoading(false)
+    } else {
+      r.close()
+    }
+  }, [open, loading])
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
+    <section>
+      <h2>
+        <button className={`hyperlink${open ? ' active' : ''}`} onClick={toggle}>
+          {animal.name}
+          {loading && <span className="dot" />}
         </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      </h2>
+      <canvas ref={canvasRef} />
+    </section>
   )
 }
 
-export default App
+export default function App() {
+  return (
+    <main>
+      {ANIMALS.map(a => (
+        <AnimalSection key={a.id} animal={a} />
+      ))}
+    </main>
+  )
+}
